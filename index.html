@@ -2007,16 +2007,20 @@ function _restaurarCapaDoPeriodo(bim,ano){
 // A trava é reaplicada em todo render, ao avançar da capa e ao restaurar
 // sessão salva no navegador — assim nenhum caminho antigo (sessão de outro
 // bimestre no localStorage, por exemplo) consegue gravar em outro período.
-const PERIODO_FIXO={bimestre:'5º Bimestre', ano:'2026'};
+const PERIODO_FIXO={bimestre:'6º Bimestre', ano:'2026'};
 // ── FORMULÁRIO FECHADO ATÉ A ABERTURA DO PERÍODO ────────────────────────────
 // Até a data abaixo, quem abre o formulário vê só o aviso de abertura — nem a
 // tela de login aparece, e quem já estava logado também cai no aviso. A partir
 // dela o formulário abre sozinho, sem precisar publicar nada de novo.
 // Para conferir antes: abrir o endereço com ?previa=1 e entrar com conta de
 // administrador (as contas de município continuam vendo o aviso).
-const ABERTURA_FORMULARIO=new Date('2026-11-01T00:00:00-03:00');
-const ABERTURA_TEXTO='01/11/2026';
-function formularioFechado(){ return Date.now()<ABERTURA_FORMULARIO.getTime(); }
+const ABERTURA_FORMULARIO=new Date('2027-01-15T00:00:00-03:00');
+// Encerramento: a partir desta data o formulário volta a fechar (fim do dia 15/02).
+const ENCERRAMENTO_FORMULARIO=new Date('2027-02-16T00:00:00-03:00');
+const ENCERRAMENTO_TEXTO='15/02/2027';
+const ABERTURA_TEXTO='15/01/2027';
+function formularioEncerrado(){ return Date.now()>=ENCERRAMENTO_FORMULARIO.getTime(); }
+function formularioFechado(){ return Date.now()<ABERTURA_FORMULARIO.getTime() || formularioEncerrado(); }
 function modoPrevia(){
   try{ return /(^|[?&#])previa=1(&|$)/.test(location.search+'&'+location.hash.replace('#','&')); }catch(e){ return false; }
 }
@@ -2057,7 +2061,7 @@ function mostrarTelaFechado(sess){
     +'<div style="text-align:center;padding:4px 0 2px">'
       +'<div style="display:flex;justify-content:center;margin-bottom:12px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--g700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><rect x="7" y="13" width="4" height="4" rx=".6"/></svg></div>'
       +'<div style="font-size:17px;font-weight:700;color:var(--ink);margin-bottom:10px">Formulário temporariamente fechado</div>'
-      +'<p style="font-size:13.5px;color:var(--ink2);line-height:1.6;margin:0 0 14px">O preenchimento do monitoramento do <strong>'+PERIODO_FIXO.bimestre+' de '+PERIODO_FIXO.ano+'</strong> (setembro e outubro) estará disponível a partir de <strong>'+ABERTURA_TEXTO+'</strong>.</p>'
+      +(formularioEncerrado()?'<p style="font-size:13.5px;color:var(--ink2);line-height:1.6;margin:0 0 14px">O prazo de preenchimento do monitoramento do <strong>'+PERIODO_FIXO.bimestre+' de '+PERIODO_FIXO.ano+'</strong> terminou em <strong>'+ENCERRAMENTO_TEXTO+'</strong>.</p>':'<p style="font-size:13.5px;color:var(--ink2);line-height:1.6;margin:0 0 14px">O preenchimento do monitoramento do <strong>'+PERIODO_FIXO.bimestre+' de '+PERIODO_FIXO.ano+'</strong> (novembro e dezembro) estará disponível de <strong>'+ABERTURA_TEXTO+'</strong> a <strong>'+ENCERRAMENTO_TEXTO+'</strong>.</p>')
       +'<p style="font-size:12px;color:var(--ink3);line-height:1.6;margin:0">As informações enviadas nos bimestres anteriores continuam registradas. Em caso de dúvida, procure a sua Unidade Regional de Saúde.</p>'
       +(naoAdmin?'<p style="font-size:11.5px;color:#7C4A0A;background:#FFF8E1;border-radius:8px;padding:8px 10px;margin:14px 0 0">A prévia é só para contas de administrador.</p>':'')
       +(sess?'<button class="login-btn-primary" style="margin-top:18px" onclick="sairDoAvisoFechado()">Sair</button>':'')
@@ -2080,7 +2084,7 @@ function mostrarFaixaPrevia(){
   const f=document.createElement('div');
   f.id='faixa-previa';
   f.style.cssText='position:fixed;top:66px;right:16px;max-width:290px;z-index:10001;background:#7C4A0A;color:#fff;font-size:11.5px;text-align:left;padding:9px 12px;border-radius:10px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.22)';
-  f.innerHTML='<strong style="display:block;font-size:12px;letter-spacing:.04em">MODO PRÉVIA</strong>Fechado para os municípios até '+ABERTURA_TEXTO+'. O que for salvo aqui grava na planilha de verdade.';
+  f.innerHTML='<strong style="display:block;font-size:12px;letter-spacing:.04em">MODO PRÉVIA</strong>Fechado para os municípios fora do período de '+ABERTURA_TEXTO+' a '+ENCERRAMENTO_TEXTO+'. O que for salvo aqui grava na planilha de verdade.';
   document.body.appendChild(f);
 }
 
